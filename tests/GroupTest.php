@@ -91,4 +91,20 @@ class GroupTest extends TestCase
         $this->assertNotEmpty($result['lastmod']);
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $result['lastmod']);
     }
+
+    // 2.2.0
+
+    public function testAnInvalidLastmodIsAPackageException(): void
+    {
+        $this->expectException(Exception::class);
+        new Group('https://example.com/sitemap/a.xml', 'not a date');
+    }
+
+    public function testADateTimeLastmodKeepsItsTimezone(): void
+    {
+        $date = new \DateTime('2023-07-01 08:00:00', new \DateTimeZone('Europe/Paris'));
+        $data = (new Group('https://example.com/sitemap/a.xml', $date))->toSitemap();
+
+        $this->assertSame('2023-07-01T08:00:00+02:00', $data['lastmod']);
+    }
 }

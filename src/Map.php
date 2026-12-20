@@ -4,13 +4,16 @@
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
-
 namespace JDZ\Sitemap;
 
 use JDZ\Sitemap\Writer;
 use JDZ\Sitemap\Exception;
 
 /**
+ * A `urlset` sitemap: `{filepath}sitemap/{filename}.xml`, then `{filename}-2.xml`…
+ * every 40,000 urls (list them in an Index), or one `{filepath}{filename}.xml` in
+ * flat mode. The `sitemap/` folder must exist.
+ *
  * @see    https://www.sitemaps.org/
  */
 class Map extends Writer
@@ -18,6 +21,12 @@ class Map extends Writer
   private const MAX_URL_PER_FILES = 40000;
   private const BUFFER_SIZE = 1000;
 
+  /**
+   * The file names written (`sitemap.xml`, `sitemap-2.xml`…).
+   *
+   * @var string[]
+   * @deprecated since 2.2.0, removed in 3.0.0: use getWrittenFilePaths().
+   */
   public array $writtenFilePaths = [];
 
   private string $filepath;
@@ -32,6 +41,13 @@ class Map extends Writer
    */
   private bool $flat = false;
 
+  /**
+   * @param string  $filepath   the public folder, with its trailing slash
+   * @param string  $filename   the file name without `.xml`
+   * @param string  $website    the scheme and host the url paths are added to
+   * @param bool    $useIndent  indent the XML
+   * @param bool    $flat       one file at the root of $filepath, at most 40,000 urls
+   */
   public function __construct(string $filepath, string $filename, string $website, bool $useIndent = true, bool $flat = false)
   {
     $this->filepath = $filepath;
@@ -42,13 +58,29 @@ class Map extends Writer
   }
 
   /**
-   * @throws  Exception
+   * The file names written (`sitemap.xml`, `sitemap-2.xml`…), relative to the
+   * sitemap folder (to $filepath in flat mode).
+   *
+   * @return string[]
+   */
+  public function getWrittenFilePaths(): array
+  {
+    return $this->writtenFilePaths;
+  }
+
+  /**
+   * Add a url; a url already added is skipped.
+   *
+   * @throws  Exception  an invalid url or priority, a 40,001st url in flat mode, a file
+   *                     that cannot be written, or write() already called
    */
   public function addItem(Url $url): void
   {
+    $this->assertOpen();
+
     $data = $url->toSitemap($this->website);
 
-    if (in_array($data['loc'], $this->writtenUrls)) {
+    if ($this->isWritten($data['loc'])) {
       return;
     }
 
@@ -71,14 +103,16 @@ class Map extends Writer
       $this->writeFile();
     }
 
-    $this->writer->startElement('url');
-    $this->writer->writeElement('loc', $data['loc']);
-    $this->writer->writeElement('lastmod', $data['lastmod']);
-    $this->writer->writeElement('changefreq', $data['changefreq']);
-    $this->writer->writeElement('priority', $data['priority']);
-    $this->writer->endElement();
+    /** @var \XMLWriter $writer */
+    $writer = $this->writer;
+    $writer->startElement('url');
+    $writer->writeElement('loc', $data['loc']);
+    $writer->writeElement('lastmod', $data['lastmod']);
+    $writer->writeElement('changefreq', $data['changefreq']);
+    $writer->writeElement('priority', (string) $data['priority']);
+    $writer->endElement();
 
-    $this->writtenUrls[] = $data['loc'];
+    $this->markWritten($data['loc']);
     $this->urlsCount++;
   }
 
@@ -101,17 +135,16 @@ class Map extends Writer
       $this->writtenFilePaths[] = $this->filename . '.xml';
     }
 
-    if (\file_exists($this->currentPath)) {
-      $fileCurrent = realpath($this->currentPath);
-      if (!\is_writable($fileCurrent)) {
-        throw new Exception('File ' . $fileCurrent . ' is not writable.');
-      }
-      unlink($fileCurrent);
+    // the live file is replaced at the end, not removed now
+    if (\file_exists($this->currentPath) && !\is_writable($this->currentPath)) {
+      throw new Exception('File ' . $this->currentPath . ' is not writable.');
     }
 
     $this->initWriter();
 
-    $this->writer->startElement('urlset');
-    $this->writer->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+    /** @var \XMLWriter $writer */
+    $writer = $this->writer;
+    $writer->startElement('urlset');
+    $writer->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
   }
 }

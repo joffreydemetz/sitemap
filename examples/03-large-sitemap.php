@@ -44,11 +44,11 @@ try {
 
     echo "\n✓ Large sitemap created successfully!\n";
     echo "  Files generated:\n";
-    foreach ($sitemap->writtenFilePaths as $path) {
+    foreach ($sitemap->getWrittenFilePaths() as $path) {
         echo "    - {$publicPath}/sitemap/{$path}\n";
     }
     echo "  Total URLs: 50,000\n";
-    echo "  Note: Automatically split into " . count($sitemap->writtenFilePaths) . " files (max 40,000 URLs per file)\n";
+    echo "  Note: Automatically split into " . count($sitemap->getWrittenFilePaths()) . " files (max 40,000 URLs per file)\n";
 } catch (\Throwable $e) {
     echo "✗ Error: " . $e->getMessage() . "\n";
     exit(1);

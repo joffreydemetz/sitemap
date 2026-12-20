@@ -33,7 +33,7 @@ try {
     $mainSitemap->addItem(new Url('/pricing', 'now', Frequency::MONTHLY, 0.8));
     $mainSitemap->write();
 
-    foreach ($mainSitemap->writtenFilePaths as $path) {
+    foreach ($mainSitemap->getWrittenFilePaths() as $path) {
         $index->addItem(new Group("https://example.com/sitemap/{$path}", 'now'));
     }
 
@@ -46,7 +46,7 @@ try {
     }
     $blogSitemap->write();
 
-    foreach ($blogSitemap->writtenFilePaths as $path) {
+    foreach ($blogSitemap->getWrittenFilePaths() as $path) {
         $index->addItem(new Group("https://example.com/sitemap/{$path}", 'now'));
     }
 
@@ -60,7 +60,7 @@ try {
     }
     $shopSitemap->write();
 
-    foreach ($shopSitemap->writtenFilePaths as $path) {
+    foreach ($shopSitemap->getWrittenFilePaths() as $path) {
         $index->addItem(new Group("https://example.com/sitemap/{$path}", 'now'));
     }
 

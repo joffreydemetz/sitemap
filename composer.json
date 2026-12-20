@@ -1,12 +1,13 @@
 {
     "name": "jdz/sitemap",
     "type": "library",
-    "description": "JDZ Sitemap generator",
+    "description": "Sitemaps.org urlset and sitemap index files, written with XMLWriter",
     "keywords": [
         "JDZ",
-        "utilities",
         "sitemap",
-        "services"
+        "sitemap-index",
+        "xml",
+        "seo"
     ],
     "homepage": "https://jdz.joffreydemetz.com/sitemap",
     "license": "MIT",
@@ -20,9 +21,10 @@
     ],
     "require": {
         "php": ">=8.2",
-        "ext-simplexml": "*"
+        "ext-xmlwriter": "*"
     },
     "require-dev": {
+        "ext-simplexml": "*",
         "phpunit/phpunit": "^11.0"
     },
     "autoload": {

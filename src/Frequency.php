@@ -7,6 +7,9 @@
 
 namespace JDZ\Sitemap;
 
+/**
+ * The `changefreq` values of sitemaps.org.
+ */
 enum Frequency: string
 {
     case ALWAYS = 'always';

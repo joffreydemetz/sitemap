@@ -239,4 +239,16 @@ class IndexTest extends TestCase
             $this->assertTrue(true, 'Exception was thrown as expected');
         }
     }
+
+    // 2.2.0
+
+    public function testAddItemAfterWriteIsAnError(): void
+    {
+        $index = new Index($this->testDir);
+        $index->addItem(new Group('https://example.com/sitemap/a.xml'));
+        $index->write();
+
+        $this->expectException(\JDZ\Sitemap\Exception::class);
+        $index->addItem(new Group('https://example.com/sitemap/b.xml'));
+    }
 }

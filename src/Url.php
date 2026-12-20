@@ -4,12 +4,14 @@
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
-
 namespace JDZ\Sitemap;
 
 use JDZ\Sitemap\Exception;
 use JDZ\Sitemap\Frequency;
 
+/**
+ * One page of a Map.
+ */
 class Url
 {
   private const DEFAULT_PRIORITY = 0.5;
@@ -19,10 +21,21 @@ class Url
   private Frequency $changefreq;
   private float $priority;
 
-  public function __construct(string $loc, string $lastmod = 'now', Frequency|string $changefreq = Frequency::WEEKLY, float $priority = self::DEFAULT_PRIORITY)
+  /**
+   * @param string  $loc  the path (or a full url), added to the Map's website; it must be a
+   *                      valid URL once joined, so percent-encode non-ASCII characters
+   *                      (`/%C3%A9v%C3%A8nements`, not `/évènements`)
+   * @param \DateTimeInterface|string  $lastmod  a date (its own timezone, 2.2.0) or a date string,
+   *                                             read as UTC when it has no offset
+   * @param Frequency|string  $changefreq  a Frequency, or its value (`daily`)
+   * @param float  $priority  0.0 to 1.0
+   *
+   * @throws Exception  an invalid date string (2.2.0) or frequency
+   */
+  public function __construct(string $loc, \DateTimeInterface|string $lastmod = 'now', Frequency|string $changefreq = Frequency::WEEKLY, float $priority = self::DEFAULT_PRIORITY)
   {
     $this->loc = $loc;
-    $this->lastmod = (new \DateTime($lastmod, new \DateTimeZone('UTC')))->format('c');
+    $this->lastmod = self::formatDate($lastmod);
 
     if (is_string($changefreq)) {
       try {
@@ -39,7 +52,11 @@ class Url
   }
 
   /**
-   * @throws  Exception
+   * The url's entry: `loc`, `lastmod` (ISO 8601), `changefreq`, `priority` (a float).
+   *
+   * @return array{loc: string, lastmod: string, changefreq: string, priority: float}
+   *
+   * @throws  Exception  an invalid url, a priority outside 0.0–1.0 (or NAN)
    */
   public function toSitemap(string $website): array
   {
@@ -51,8 +68,8 @@ class Url
       throw new Exception('The location must be a valid URL. You have specified: ' . $location);
     }
 
-    if ($this->priority < 0 || $this->priority > 1) {
-      throw new Exception('Please specify valid priority. Valid values range from 0.0 to 1.0. You have specified: ' . $this->priority);
+    if (\is_nan($this->priority) || $this->priority < 0 || $this->priority > 1) {
+      throw new Exception('Please specify valid priority. Valid values range from 0.0 to 1.0. You have specified: ' . \var_export($this->priority, true));
     }
 
     return [
@@ -61,5 +78,24 @@ class Url
       'changefreq' => $this->changefreq->value,
       'priority' => $this->priority,
     ];
+  }
+
+  /**
+   * ISO 8601 of a date: a DateTimeInterface in its own timezone, a string in UTC
+   * unless it carries an offset.
+   *
+   * @throws Exception  an invalid date string
+   */
+  public static function formatDate(\DateTimeInterface|string $date): string
+  {
+    if ($date instanceof \DateTimeInterface) {
+      return $date->format('c');
+    }
+
+    try {
+      return (new \DateTime($date, new \DateTimeZone('UTC')))->format('c');
+    } catch (\Exception $e) {
+      throw new Exception('Invalid date: ' . $date, 0, $e);
+    }
   }
 }

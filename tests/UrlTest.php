@@ -198,4 +198,40 @@ class UrlTest extends TestCase
             $this->assertEquals($expectedValue, $result['changefreq']);
         }
     }
+
+    // 2.2.0
+
+    public function testAnInvalidLastmodIsAPackageException(): void
+    {
+        // \Exception on PHP 8.2, \DateMalformedStringException on 8.3+
+        $this->expectException(Exception::class);
+        new Url('/page', 'not a date');
+    }
+
+    public static function badPriorities(): array
+    {
+        return ['NAN' => [\NAN], 'INF' => [\INF], '-INF' => [-\INF]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('badPriorities')]
+    public function testANonFinitePriorityIsRefused(float $priority): void
+    {
+        $this->expectException(Exception::class);
+        (new Url('/page', 'now', Frequency::DAILY, $priority))->toSitemap('https://example.com');
+    }
+
+    public function testADateTimeLastmodKeepsItsTimezone(): void
+    {
+        $date = new \DateTimeImmutable('2023-12-07 10:30:00', new \DateTimeZone('Europe/Paris'));
+        $data = (new Url('/page', $date))->toSitemap('https://example.com');
+
+        $this->assertSame('2023-12-07T10:30:00+01:00', $data['lastmod']);
+    }
+
+    public function testAStringLastmodWithoutOffsetIsUtc(): void
+    {
+        $data = (new Url('/page', '2023-12-07 10:30:00'))->toSitemap('https://example.com');
+
+        $this->assertSame('2023-12-07T10:30:00+00:00', $data['lastmod']);
+    }
 }

@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use JDZ\Sitemap\Map;
 use JDZ\Sitemap\Url;
 use JDZ\Sitemap\Frequency;
+use JDZ\Sitemap\Exception;
 
 class MapTest extends TestCase
 {
@@ -307,5 +308,86 @@ class MapTest extends TestCase
                 rmdir($testDir);
             }
         }
+    }
+
+    // 2.2.0
+
+    private function fileOf(Map $map): string
+    {
+        return $this->testDir . 'sitemap' . DIRECTORY_SEPARATOR . $map->getWrittenFilePaths()[0];
+    }
+
+    public function testTheLiveFileStaysWholeWhileANewOneIsWritten(): void
+    {
+        $first = new Map($this->testDir, 'live', 'https://example.com', false);
+        $first->addItem(new Url('/a'));
+        $first->write();
+        $file = $this->fileOf($first);
+        $before = file_get_contents($file);
+
+        $next = new Map($this->testDir, 'live', 'https://example.com', false);
+        for ($i = 1; $i <= 1500; $i++) {
+            // the 1001st url flushes the first 1000
+            $next->addItem(new Url('/page' . $i));
+        }
+        $this->assertSame($before, file_get_contents($file), 'untouched until write()');
+
+        $next->write();
+        $xml = simplexml_load_string(file_get_contents($file));
+        $this->assertCount(1500, $xml->url);
+        $this->assertSame([], glob($this->testDir . 'sitemap' . DIRECTORY_SEPARATOR . '*.tmp'));
+    }
+
+    public function testAFailedGenerationKeepsThePreviousFile(): void
+    {
+        $first = new Map($this->testDir, 'kept', 'https://example.com', false);
+        $first->addItem(new Url('/a'));
+        $first->write();
+        $file = $this->fileOf($first);
+        $before = file_get_contents($file);
+
+        $next = new Map($this->testDir, 'kept', 'https://example.com', false);
+        try {
+            for ($i = 1; $i <= 1500; $i++) {
+                $next->addItem(new Url('/page' . $i));
+            }
+            $next->addItem(new Url('/not a valid url'));
+            $this->fail('an invalid url throws');
+        } catch (Exception) {
+        }
+
+        $this->assertSame($before, file_get_contents($file));
+    }
+
+    public function testAddItemAfterWriteIsAnError(): void
+    {
+        $map = new Map($this->testDir, 'closed', 'https://example.com');
+        $map->addItem(new Url('/a'));
+        $map->write();
+
+        $this->expectException(Exception::class);
+        $map->addItem(new Url('/b'));
+    }
+
+    public function testGetWrittenFilePaths(): void
+    {
+        $map = new Map($this->testDir, 'paths', 'https://example.com');
+        $map->addItem(new Url('/a'));
+        $map->write();
+
+        $this->assertSame(['paths.xml'], $map->getWrittenFilePaths());
+        $this->assertSame($map->writtenFilePaths, $map->getWrittenFilePaths());
+    }
+
+    public function testPrioritiesAreWrittenAsBefore(): void
+    {
+        $map = new Map($this->testDir, 'prio', 'https://example.com', false);
+        $map->addItem(new Url('/a', 'now', Frequency::DAILY, 1.0));
+        $map->addItem(new Url('/b', 'now', Frequency::DAILY, 0.5));
+        $map->write();
+
+        $content = file_get_contents($this->fileOf($map));
+        $this->assertStringContainsString('<priority>1</priority>', $content);
+        $this->assertStringContainsString('<priority>0.5</priority>', $content);
     }
 }

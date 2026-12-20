@@ -14,9 +14,8 @@ A modern PHP library for generating XML sitemaps and sitemap indexes compliant w
 
 ## Requirements
 
-- **PHP**: >=8.2
-- **Extensions**: 
-  - `ext-simplexml`
+- **PHP**: >=8.2 (tested on 8.2 to 8.6)
+- **Extensions**: `ext-xmlwriter` (`ext-simplexml` only for the tests)
 
 ## Installation
 
@@ -53,7 +52,14 @@ $sitemap->write();
 
 This generates: `/path/to/public/sitemap/sitemap.xml`
 
-`Map` concatenates its path as-is: give it a trailing slash, and create the `sitemap/` directory beforehand (it is not created for you). `Index` takes the path without a trailing slash and writes `<path>/sitemap.xml`.
+`Map` concatenates its path as-is: give it a trailing slash, and create the `sitemap/` directory beforehand (it is not created for you). `Index` takes the path without a trailing slash and writes `<path>/sitemap.xml`. The 4th argument of `Map` (2nd of `Index`) indents the XML (`true` by default).
+
+### Writing
+
+- Each file is built as `<file>.tmp` and renamed over the live file when it is complete: the live sitemap stays whole while a generation runs, and stays as it was if the generation throws.
+- `write()` closes the sitemap: an `addItem()` after it throws. Create a new `Map` / `Index` for the next run.
+- A `Map` with no URL writes nothing on `write()`, so a previous file stays in place.
+- `getWrittenFilePaths()` lists the file names written (`sitemap.xml`, `sitemap-2.xml`…), `getWrittenUrls()` the URLs.
 
 ### Flat Sitemap
 
@@ -103,7 +109,7 @@ $sitemap->addItem(new Url('/blog', 'now', Frequency::DAILY, 0.8));
 $sitemap->write();
 
 // Add to index
-foreach ($sitemap->writtenFilePaths as $path) {
+foreach ($sitemap->getWrittenFilePaths() as $path) {
     $index->addItem(new Group('https://example.com/sitemap/' . $path));
 }
 
@@ -114,7 +120,7 @@ $subSitemap->addItem(new Url('/posts', 'now', Frequency::WEEKLY, 0.8));
 $subSitemap->write();
 
 // Add to index
-foreach ($subSitemap->writtenFilePaths as $path) {
+foreach ($subSitemap->getWrittenFilePaths() as $path) {
     $index->addItem(new Group('https://example.com/sitemap/' . $path));
 }
 
@@ -180,6 +186,12 @@ $url = new Url(
 $url = new Url('/simple-page');
 ```
 
+### Locations and dates
+
+- The location must be a valid URL once joined to the website: percent-encode non-ASCII characters (`/%C3%A9v%C3%A8nements`, not `/évènements`), or `addItem()` throws.
+- `lastmod` is a date string or a `\DateTimeInterface`. A string without an offset is read as **UTC** (`2023-12-07 10:30:00` is published as `2023-12-07T10:30:00+00:00`); pass a `DateTime` in your timezone to keep it. An invalid date string throws `JDZ\Sitemap\Exception`.
+- The change frequency is a `Frequency` or its value (`'daily'`); the priority goes from 0.0 to 1.0.
+
 ### Handling duplicate URLs
 
 Duplicate URLs are automatically ignored:
@@ -210,7 +222,7 @@ $sitemap->write();
 // - sitemap/sitemap-3.xml (URLs 80,001-100,000)
 
 // Access generated files
-print_r($sitemap->writtenFilePaths);
+print_r($sitemap->getWrittenFilePaths());
 // Array: ['sitemap.xml', 'sitemap-2.xml', 'sitemap-3.xml']
 ```
 
@@ -223,7 +235,7 @@ Run the test suite:
 composer test
 
 # Run with coverage
-composer test -- --coverage-html coverage
+composer test-coverage
 
 # Run specific test file
 vendor/bin/phpunit tests/MapTest.php
@@ -231,7 +243,6 @@ vendor/bin/phpunit tests/IndexTest.php
 vendor/bin/phpunit tests/UrlTest.php
 vendor/bin/phpunit tests/GroupTest.php
 vendor/bin/phpunit tests/FrequencyTest.php
-vendor/bin/phpunit tests/ExceptionTest.php
 
 # Run with detailed output
 vendor/bin/phpunit --testdox
@@ -241,42 +252,6 @@ vendor/bin/phpunit --testdox
 
 This library is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-## Changelog
+## Changelog and upgrade
 
-### Version 2.1.1
-- A website given with a trailing slash no longer produces a double slash before the page
-
-### Version 2.1.0
-
-**New Features:**
-- Flat single-file mode: `new Map($path, $name, $website, $useIndent, true)` writes `{path}{name}.xml` directly, no `sitemap/` directory or index needed (throws past 40,000 URLs)
-
-**Fixes:**
-- Buffered flushes (every 1,000 URLs) now append to the current file instead of truncating it, so maps over 1,000 URLs keep every chunk
-
-### Version 2.0.1
-
-**Maintenance:**
-- Minimum PHP version increased to 8.2
-- PHPUnit 11
-
-### Version 2.0.0
-
-**Breaking Changes:**
-- Minimum PHP version increased to 8.1+
-- Added type declarations throughout the codebase
-
-**New Features:**
-- ✨ Added `Frequency` enum for type-safe change frequency values
-- 📦 Full PHP 8.1+ compatibility with union types and enums
-- ✅ Comprehensive test suite
-
-**Improvements:**
-- 🎯 Modern PHP practices and strict typing
-- 📝 Enhanced error handling with proper exceptions
-
-**Maintenance:**
-- 🔧 Updated dependencies
-- 📚 Complete README with examples and documentation
-- ✨ PSR-4 autoloading for tests
-
+See [CHANGELOG.md](CHANGELOG.md). Version 3.0.0 requires PHP 8.5: read [UPGRADE.md](UPGRADE.md).

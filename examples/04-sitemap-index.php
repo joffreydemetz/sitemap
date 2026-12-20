@@ -35,7 +35,7 @@ try {
     $mainSitemap->write();
 
     // Add main sitemap to index
-    foreach ($mainSitemap->writtenFilePaths as $path) {
+    foreach ($mainSitemap->getWrittenFilePaths() as $path) {
         $index->addItem(new Group("{$baseUrl}/sitemap/{$path}", 'now'));
     }
 
@@ -48,7 +48,7 @@ try {
     $blogSitemap->write();
 
     // Add blog sitemap to index
-    foreach ($blogSitemap->writtenFilePaths as $path) {
+    foreach ($blogSitemap->getWrittenFilePaths() as $path) {
         $index->addItem(new Group("{$baseUrl}/sitemap/{$path}", 'now'));
     }
 
@@ -61,7 +61,7 @@ try {
     $productsSitemap->write();
 
     // Add products sitemap to index
-    foreach ($productsSitemap->writtenFilePaths as $path) {
+    foreach ($productsSitemap->getWrittenFilePaths() as $path) {
         $index->addItem(new Group("{$baseUrl}/sitemap/{$path}", 'now'));
     }
 
