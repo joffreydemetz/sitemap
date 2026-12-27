@@ -5,34 +5,32 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
-namespace JDZ\Sitemap;
+declare(strict_types=1);
 
-use JDZ\Sitemap\Writer;
-use JDZ\Sitemap\Exception;
+namespace JDZ\Sitemap;
 
 /**
  * A `urlset` sitemap: `{filepath}sitemap/{filename}.xml`, then `{filename}-2.xml`…
  * every 40,000 urls (list them in an Index), or one `{filepath}{filename}.xml` in
- * flat mode. The `sitemap/` folder must exist.
+ * flat mode. The `sitemap/` folder is created when missing (3.0.0).
  *
  * @see    https://www.sitemaps.org/
  */
 class Map extends Writer
 {
-    private const MAX_URL_PER_FILES = 40000;
-    private const BUFFER_SIZE = 1000;
+    private const int MAX_URL_PER_FILES = 40000;
+    private const int BUFFER_SIZE = 1000;
 
     /**
      * The file names written (`sitemap.xml`, `sitemap-2.xml`…).
      *
-     * @var string[]
-     * @deprecated since 2.2.0, removed in 3.0.0: use getWrittenFilePaths().
+     * @var list<string>
      */
-    public array $writtenFilePaths = [];
+    private array $writtenFilePaths = [];
 
-    private string $filepath;
-    private string $filename = 'sitemap';
-    private string $website = '';
+    private readonly string $filepath;
+    private readonly string $filename;
+    private readonly string $website;
     private int $urlsCount = 0;
     private int $fileCount = 0;
     /**
@@ -40,10 +38,10 @@ class Map extends Writer
      * no sitemap/ subdirectory, no index needed. Refuses to exceed
      * MAX_URL_PER_FILES since a flat file cannot split.
      */
-    private bool $flat = false;
+    private readonly bool $flat;
 
     /**
-     * @param string  $filepath   the public folder, with its trailing slash
+     * @param string  $filepath   the public folder, with or without a trailing slash (3.0.0)
      * @param string  $filename   the file name without `.xml`
      * @param string  $website    the scheme and host the url paths are added to
      * @param bool    $useIndent  indent the XML
@@ -51,7 +49,7 @@ class Map extends Writer
      */
     public function __construct(string $filepath, string $filename, string $website, bool $useIndent = true, bool $flat = false)
     {
-        $this->filepath = $filepath;
+        $this->filepath = self::folder($filepath);
         $this->filename = $filename;
         $this->website = \rtrim($website, '/');
         $this->useIndent = $useIndent;
@@ -62,7 +60,7 @@ class Map extends Writer
      * The file names written (`sitemap.xml`, `sitemap-2.xml`…), relative to the
      * sitemap folder (to $filepath in flat mode).
      *
-     * @return string[]
+     * @return list<string>
      */
     public function getWrittenFilePaths(): array
     {
@@ -136,16 +134,25 @@ class Map extends Writer
             $this->writtenFilePaths[] = $this->filename . '.xml';
         }
 
+        if (false === $this->flat) {
+            $this->createFolder($this->filepath . 'sitemap');
+        }
+
         // the live file is replaced at the end, not removed now
         if (\file_exists($this->currentPath) && !\is_writable($this->currentPath)) {
             throw new Exception('File ' . $this->currentPath . ' is not writable.');
         }
 
-        $this->initWriter();
+        $this->initWriter('urlset');
+    }
 
-        /** @var \XMLWriter $writer */
-        $writer = $this->writer;
-        $writer->startElement('urlset');
-        $writer->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+    /**
+     * @throws Exception  the folder cannot be created (its parent must exist)
+     */
+    private function createFolder(string $folder): void
+    {
+        if (!\is_dir($folder) && !@\mkdir($folder) && !\is_dir($folder)) {
+            throw new Exception('Unable to create the folder (' . $folder . ')');
+        }
     }
 }

@@ -9,6 +9,8 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
+declare(strict_types=1);
+
 require_once realpath(__DIR__ . '/../vendor/autoload.php');
 
 use JDZ\Sitemap\Map;
@@ -16,9 +18,9 @@ use JDZ\Sitemap\Url;
 
 try {
     $publicPath = __DIR__ . '/public';
-    @mkdir($publicPath . '/sitemap', 0755, true);
+    @mkdir($publicPath, 0755, true);
 
-    $sitemap = new Map($publicPath . '/', 'defaults', 'https://example.com');
+    $sitemap = new Map($publicPath, 'defaults', 'https://example.com');
 
     // Using all defaults:
     // - lastmod: 'now' (current timestamp)

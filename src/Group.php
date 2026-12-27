@@ -5,9 +5,9 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
-namespace JDZ\Sitemap;
+declare(strict_types=1);
 
-use JDZ\Sitemap\Exception;
+namespace JDZ\Sitemap;
 
 /**
  * One sitemap file of an Index.
@@ -16,8 +16,8 @@ use JDZ\Sitemap\Exception;
  */
 class Group
 {
-    private string $loc;
-    private string $lastmod;
+    private readonly string $loc;
+    private readonly string $lastmod;
 
     /**
      * @param string  $loc  the full url of the sitemap file

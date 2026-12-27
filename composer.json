@@ -20,12 +20,12 @@
         }
     ],
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.5",
         "ext-xmlwriter": "*"
     },
     "require-dev": {
         "ext-simplexml": "*",
-        "phpunit/phpunit": "^11.0"
+        "phpunit/phpunit": "^13.0"
     },
     "autoload": {
         "psr-4": {

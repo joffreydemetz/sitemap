@@ -5,6 +5,8 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Sitemap\Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -12,7 +14,7 @@ use JDZ\Sitemap\Frequency;
 
 class FrequencyTest extends TestCase
 {
-    public function testAllFrequencyCases()
+    public function testAllFrequencyCases(): void
     {
         $cases = Frequency::cases();
 
@@ -26,7 +28,7 @@ class FrequencyTest extends TestCase
         $this->assertContains(Frequency::NEVER, $cases);
     }
 
-    public function testFrequencyValues()
+    public function testFrequencyValues(): void
     {
         $this->assertEquals('always', Frequency::ALWAYS->value);
         $this->assertEquals('hourly', Frequency::HOURLY->value);

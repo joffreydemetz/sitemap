@@ -5,8 +5,11 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Sitemap\Tests;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use JDZ\Sitemap\Map;
 use JDZ\Sitemap\Url;
@@ -63,7 +66,7 @@ class MapTest extends TestCase
         rmdir($dir);
     }
 
-    public function testAddSingleItem()
+    public function testAddSingleItem(): void
     {
         $map = new Map($this->testDir, 'test-sitemap', 'https://example.com');
         $url = new Url('/test-page', 'now', Frequency::DAILY, 0.8);
@@ -72,11 +75,11 @@ class MapTest extends TestCase
         $map->write();
 
         $this->assertFileExists($this->testDir . 'sitemap' . DIRECTORY_SEPARATOR . 'test-sitemap.xml');
-        $this->assertCount(1, $map->writtenFilePaths);
-        $this->assertEquals('test-sitemap.xml', $map->writtenFilePaths[0]);
+        $this->assertCount(1, $map->getWrittenFilePaths());
+        $this->assertEquals('test-sitemap.xml', $map->getWrittenFilePaths()[0]);
     }
 
-    public function testAddMultipleItems()
+    public function testAddMultipleItems(): void
     {
         $map = new Map($this->testDir, 'test-sitemap', 'https://example.com');
 
@@ -86,7 +89,7 @@ class MapTest extends TestCase
         $map->write();
 
         $this->assertFileExists($this->testDir . 'sitemap' . DIRECTORY_SEPARATOR . 'test-sitemap.xml');
-        $this->assertCount(1, $map->writtenFilePaths);
+        $this->assertCount(1, $map->getWrittenFilePaths());
 
         $content = file_get_contents($this->testDir . 'sitemap' . DIRECTORY_SEPARATOR . 'test-sitemap.xml');
         $this->assertStringContainsString('<urlset', $content);
@@ -95,7 +98,7 @@ class MapTest extends TestCase
         $this->assertStringContainsString('https://example.com/page3', $content);
     }
 
-    public function testDuplicateUrlsAreIgnored()
+    public function testDuplicateUrlsAreIgnored(): void
     {
         $map = new Map($this->testDir, 'test-sitemap', 'https://example.com');
 
@@ -109,7 +112,7 @@ class MapTest extends TestCase
         $this->assertEquals(1, $count, 'Duplicate URLs should be ignored');
     }
 
-    public function testWebsiteTrailingSlashHandling()
+    public function testWebsiteTrailingSlashHandling(): void
     {
         $map = new Map($this->testDir, 'test-sitemap', 'https://example.com/');
 
@@ -122,7 +125,7 @@ class MapTest extends TestCase
         $this->assertStringContainsString('https://example.com/page1', $content);
     }
 
-    public function testGeneratedXmlStructure()
+    public function testGeneratedXmlStructure(): void
     {
         $map = new Map($this->testDir, 'test-sitemap', 'https://example.com');
 
@@ -142,7 +145,7 @@ class MapTest extends TestCase
         $this->assertStringContainsString('</urlset>', $content);
     }
 
-    public function testXmlIsValidXml()
+    public function testXmlIsValidXml(): void
     {
         $map = new Map($this->testDir, 'test-sitemap', 'https://example.com');
 
@@ -157,20 +160,20 @@ class MapTest extends TestCase
         $this->assertEquals('urlset', $xml->getName());
     }
 
-    public function testWrittenFilePathsTracking()
+    public function testWrittenFilePathsTracking(): void
     {
         $map = new Map($this->testDir, 'test-sitemap', 'https://example.com');
 
-        $this->assertEmpty($map->writtenFilePaths);
+        $this->assertEmpty($map->getWrittenFilePaths());
 
         $map->addItem(new Url('/page1'));
         $map->write();
 
-        $this->assertNotEmpty($map->writtenFilePaths);
-        $this->assertContains('test-sitemap.xml', $map->writtenFilePaths);
+        $this->assertNotEmpty($map->getWrittenFilePaths());
+        $this->assertContains('test-sitemap.xml', $map->getWrittenFilePaths());
     }
 
-    public function testOverwriteExistingFile()
+    public function testOverwriteExistingFile(): void
     {
         $filePath = $this->testDir . 'sitemap' . DIRECTORY_SEPARATOR . 'test-sitemap.xml';
 
@@ -193,7 +196,7 @@ class MapTest extends TestCase
         $this->assertStringContainsString('/page2', $secondContent);
     }
 
-    public function testUrlElementsArePresent()
+    public function testUrlElementsArePresent(): void
     {
         $map = new Map($this->testDir, 'test-sitemap', 'https://example.com');
 
@@ -214,7 +217,7 @@ class MapTest extends TestCase
         $this->assertEquals('0.8', (string) $url->priority);
     }
 
-    public function testFlatModeWritesSingleRootFile()
+    public function testFlatModeWritesSingleRootFile(): void
     {
         $map = new Map($this->testDir, 'sitemap', 'https://example.com', true, true);
 
@@ -224,7 +227,7 @@ class MapTest extends TestCase
 
         $this->assertFileExists($this->testDir . 'sitemap.xml');
         $this->assertFileDoesNotExist($this->testDir . 'sitemap' . DIRECTORY_SEPARATOR . 'sitemap.xml');
-        $this->assertEquals(['sitemap.xml'], $map->writtenFilePaths);
+        $this->assertEquals(['sitemap.xml'], $map->getWrittenFilePaths());
 
         $content = file_get_contents($this->testDir . 'sitemap.xml');
         $xml = simplexml_load_string($content);
@@ -235,7 +238,7 @@ class MapTest extends TestCase
         $this->assertEquals('https://example.com/legal-notice', (string) $xml->url[1]->loc);
     }
 
-    public function testFlatModeDoesNotNeedSitemapDirectory()
+    public function testFlatModeDoesNotNeedSitemapDirectory(): void
     {
         $testDir = self::$baseTestDir . DIRECTORY_SEPARATOR . 'sitemap_flat_' . uniqid() . DIRECTORY_SEPARATOR;
         mkdir($testDir);
@@ -255,7 +258,7 @@ class MapTest extends TestCase
         }
     }
 
-    public function testBufferedFlushKeepsAllChunks()
+    public function testBufferedFlushKeepsAllChunks(): void
     {
         // BUFFER_SIZE is 1000: 2500 urls span three flushes; every chunk must
         // land in the file (regression: 'w' on each flush truncated the
@@ -275,7 +278,7 @@ class MapTest extends TestCase
         $this->assertEquals('https://example.com/page2500', (string) $xml->url[2499]->loc);
     }
 
-    public function testFlatModeRefusesMoreThanMaxUrls()
+    public function testFlatModeRefusesMoreThanMaxUrls(): void
     {
         $map = new Map($this->testDir, 'sitemap', 'https://example.com', false, true);
 
@@ -286,28 +289,102 @@ class MapTest extends TestCase
         }
     }
 
-    public function testRequiresSitemapDirectory()
+    public function testTheSitemapDirectoryIsCreated(): void
     {
-        // This test verifies that the sitemap subdirectory must exist
-        $testDir = self::$baseTestDir . DIRECTORY_SEPARATOR . 'sitemap_no_subdir_' . uniqid() . DIRECTORY_SEPARATOR;
-        mkdir($testDir);
-        // Note: NOT creating sitemap subdirectory
+        rmdir($this->testDir . 'sitemap');
 
-        $map = new Map($testDir, 'test-sitemap', 'https://example.com');
+        $map = new Map($this->testDir, 'created', 'https://example.com');
+        $map->addItem(new Url('/page1'));
+        $map->write();
+
+        $this->assertFileExists($this->testDir . 'sitemap/created.xml');
+    }
+
+    public function testAMissingPublicFolderIsAnError(): void
+    {
+        $map = new Map($this->testDir . 'missing', 'test', 'https://example.com');
 
         try {
             $map->addItem(new Url('/page1'));
-            $map->write();
-            $this->fail('Expected an exception to be thrown');
-        } catch (\Throwable $e) {
-            $this->assertTrue(true, 'Exception was thrown as expected');
-        } finally {
-            // Clean up
-            if (is_dir($testDir)) {
-                array_map('unlink', glob($testDir . '*'));
-                rmdir($testDir);
-            }
+            $this->fail('the public folder is not created');
+        } catch (Exception $e) {
+            $this->assertStringContainsString('Unable to create the folder', $e->getMessage());
         }
+        $this->assertDirectoryDoesNotExist($this->testDir . 'missing');
+    }
+
+    public function testAFileInPlaceOfTheSitemapDirectoryIsAnError(): void
+    {
+        rmdir($this->testDir . 'sitemap');
+        touch($this->testDir . 'sitemap');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Unable to create the folder');
+        (new Map($this->testDir, 'test', 'https://example.com'))->addItem(new Url('/page1'));
+    }
+
+    #[TestWith([''])]
+    #[TestWith(['/'])]
+    #[TestWith(['//'])]
+    public function testThePathTakesAnyTrailingSlash(string $end): void
+    {
+        $path = rtrim(str_replace('\\', '/', $this->testDir), '/') . $end;
+
+        foreach ([false, true] as $flat) {
+            $map = new Map($path, 'slash', 'https://example.com', true, $flat);
+            $map->addItem(new Url('/page1'));
+            $map->write();
+        }
+
+        $this->assertFileExists($this->testDir . 'sitemap/slash.xml');
+        $this->assertFileExists($this->testDir . 'slash.xml');
+        $this->assertSame([], glob(rtrim($this->testDir, '/\\') . '?*slash.xml'));
+    }
+
+    public function testAnEmptyPathIsTheCurrentFolder(): void
+    {
+        $cwd = (string) getcwd();
+        chdir($this->testDir);
+        try {
+            $map = new Map('', 'here', 'https://example.com');
+            $map->addItem(new Url('/page1'));
+            $map->write();
+        } finally {
+            chdir($cwd);
+        }
+
+        $this->assertFileExists($this->testDir . 'sitemap/here.xml');
+    }
+
+    public function testAFullDiskKeepsThePreviousFile(): void
+    {
+        FullDisk::$renamed = false;
+        stream_wrapper_register('fulldisk', FullDisk::class);
+        try {
+            $map = new Map('fulldisk://pub', 'sitemap', 'https://example.com', true, true);
+            $map->addItem(new Url('/page1'));
+            $map->write();
+            $this->fail('a short write throws');
+        } catch (Exception $e) {
+            $this->assertStringContainsString('Unable to write in file', $e->getMessage());
+        } finally {
+            stream_wrapper_unregister('fulldisk');
+        }
+
+        $this->assertFalse(FullDisk::$renamed);
+    }
+
+    public function testTheSplitIsAt40000Urls(): void
+    {
+        $map = new Map($this->testDir, 'split', 'https://example.com', false);
+        for ($i = 1; $i <= 40001; $i++) {
+            $map->addItem(new Url('/page' . $i, '2026-01-01'));
+        }
+        $map->write();
+
+        $this->assertSame(['split.xml', 'split-2.xml'], $map->getWrittenFilePaths());
+        $this->assertSame(40000, substr_count((string) file_get_contents($this->testDir . 'sitemap/split.xml'), '<url>'));
+        $this->assertSame(1, substr_count((string) file_get_contents($this->testDir . 'sitemap/split-2.xml'), '<url>'));
     }
 
     // 2.2.0
@@ -376,7 +453,6 @@ class MapTest extends TestCase
         $map->write();
 
         $this->assertSame(['paths.xml'], $map->getWrittenFilePaths());
-        $this->assertSame($map->writtenFilePaths, $map->getWrittenFilePaths());
     }
 
     public function testPrioritiesAreWrittenAsBefore(): void

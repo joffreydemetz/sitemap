@@ -5,25 +5,24 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
-namespace JDZ\Sitemap;
+declare(strict_types=1);
 
-use JDZ\Sitemap\Exception;
-use JDZ\Sitemap\Frequency;
+namespace JDZ\Sitemap;
 
 /**
  * One page of a Map.
  */
 class Url
 {
-    private const DEFAULT_PRIORITY = 0.5;
+    private const float DEFAULT_PRIORITY = 0.5;
 
-    private string $loc;
-    private string $lastmod;
-    private Frequency $changefreq;
-    private float $priority;
+    private readonly string $loc;
+    private readonly string $lastmod;
+    private readonly Frequency $changefreq;
+    private readonly float $priority;
 
     /**
-     * @param string  $loc  the path (or a full url), added to the Map's website; it must be a
+     * @param string  $loc  the path, added to the Map's website (never a full url); it must be a
      *                      valid URL once joined, so percent-encode non-ASCII characters
      *                      (`/%C3%A9v%C3%A8nements`, not `/évènements`)
      * @param \DateTimeInterface|string  $lastmod  a date (its own timezone, 2.2.0) or a date string,

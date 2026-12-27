@@ -5,8 +5,11 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Sitemap\Tests;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use JDZ\Sitemap\Index;
 use JDZ\Sitemap\Group;
@@ -35,6 +38,7 @@ class IndexTest extends TestCase
         $this->testDir = self::$baseTestDir . DIRECTORY_SEPARATOR . 'sitemap_index_test_' . uniqid();
         mkdir($this->testDir);
     }
+
     protected function tearDown(): void
     {
         parent::tearDown();
@@ -59,7 +63,7 @@ class IndexTest extends TestCase
         rmdir($dir);
     }
 
-    public function testAddSingleItem()
+    public function testAddSingleItem(): void
     {
         $index = new Index($this->testDir);
         $group = new Group('https://example.com/sitemap/sitemap-1.xml');
@@ -70,7 +74,7 @@ class IndexTest extends TestCase
         $this->assertFileExists($this->testDir . DIRECTORY_SEPARATOR . 'sitemap.xml');
     }
 
-    public function testAddMultipleItems()
+    public function testAddMultipleItems(): void
     {
         $index = new Index($this->testDir);
 
@@ -88,7 +92,7 @@ class IndexTest extends TestCase
         $this->assertStringContainsString('https://example.com/sitemap/sitemap-3.xml', $content);
     }
 
-    public function testDuplicateGroupsAreIgnored()
+    public function testDuplicateGroupsAreIgnored(): void
     {
         $index = new Index($this->testDir);
 
@@ -104,7 +108,7 @@ class IndexTest extends TestCase
         $this->assertEquals(1, $count, 'Duplicate groups should be ignored');
     }
 
-    public function testGeneratedXmlStructure()
+    public function testGeneratedXmlStructure(): void
     {
         $index = new Index($this->testDir);
 
@@ -124,7 +128,7 @@ class IndexTest extends TestCase
         $this->assertStringContainsString('</sitemapindex>', $content);
     }
 
-    public function testXmlIsValidXml()
+    public function testXmlIsValidXml(): void
     {
         $index = new Index($this->testDir);
 
@@ -139,7 +143,7 @@ class IndexTest extends TestCase
         $this->assertEquals('sitemapindex', $xml->getName());
     }
 
-    public function testSitemapElementsArePresent()
+    public function testSitemapElementsArePresent(): void
     {
         $index = new Index($this->testDir);
 
@@ -157,7 +161,7 @@ class IndexTest extends TestCase
         $this->assertEquals('https://example.com/sitemap/sitemap-1.xml', (string) $sitemap->loc);
     }
 
-    public function testOverwriteExistingFile()
+    public function testOverwriteExistingFile(): void
     {
         $filePath = $this->testDir . DIRECTORY_SEPARATOR . 'sitemap.xml';
 
@@ -180,7 +184,7 @@ class IndexTest extends TestCase
         $this->assertStringContainsString('sitemap-2.xml', $secondContent);
     }
 
-    public function testEmptyIndexThrowsNoError()
+    public function testEmptyIndexThrowsNoError(): void
     {
         $index = new Index($this->testDir);
 
@@ -192,7 +196,7 @@ class IndexTest extends TestCase
         $this->assertFileDoesNotExist($this->testDir . DIRECTORY_SEPARATOR . 'sitemap.xml');
     }
 
-    public function testMultipleSitemapIndexes()
+    public function testMultipleSitemapIndexes(): void
     {
         $index = new Index($this->testDir);
 
@@ -209,7 +213,7 @@ class IndexTest extends TestCase
         $this->assertCount(5, $xml->sitemap);
     }
 
-    public function testIndexWithDifferentDomains()
+    public function testIndexWithDifferentDomains(): void
     {
         $index = new Index($this->testDir);
 
@@ -223,7 +227,7 @@ class IndexTest extends TestCase
         $this->assertStringContainsString('https://subdomain.example.com/sitemap/sitemap-2.xml', $content);
     }
 
-    public function testRequiresValidDirectory()
+    public function testRequiresValidDirectory(): void
     {
         // This test verifies that the directory must exist
         $testDir = self::$baseTestDir . DIRECTORY_SEPARATOR . 'sitemap_no_dir_' . uniqid();
@@ -250,5 +254,34 @@ class IndexTest extends TestCase
 
         $this->expectException(\JDZ\Sitemap\Exception::class);
         $index->addItem(new Group('https://example.com/sitemap/b.xml'));
+    }
+
+    // 3.0.0
+
+    #[TestWith([''])]
+    #[TestWith(['/'])]
+    #[TestWith(['//'])]
+    public function testThePathTakesAnyTrailingSlash(string $end): void
+    {
+        $index = new Index(str_replace('\\', '/', $this->testDir) . $end);
+        $index->addItem(new Group('https://example.com/sitemap/sitemap.xml'));
+        $index->write();
+
+        $this->assertFileExists($this->testDir . '/sitemap.xml');
+    }
+
+    public function testAnEmptyPathIsTheCurrentFolder(): void
+    {
+        $cwd = (string) getcwd();
+        chdir($this->testDir);
+        try {
+            $index = new Index('');
+            $index->addItem(new Group('https://example.com/sitemap/sitemap.xml'));
+            $index->write();
+        } finally {
+            chdir($cwd);
+        }
+
+        $this->assertFileExists($this->testDir . '/sitemap.xml');
     }
 }

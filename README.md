@@ -5,7 +5,7 @@ A modern PHP library for generating XML sitemaps and sitemap indexes compliant w
 ## Features
 
 - 🚀 **Easy to use** - Simple and intuitive API
-- 📦 **Modern PHP** - Built for PHP 8.2+ with type safety
+- 📦 **Modern PHP** - PHP 8.5, strict types
 - 🔒 **Type-safe enums** - Use the `Frequency` enum for change frequency values
 - 🎯 **Standards compliant** - Follows sitemaps.org protocol specifications
 - 📝 **Automatic handling** - Manages large sitemaps (splits after 40,000 URLs)
@@ -14,7 +14,7 @@ A modern PHP library for generating XML sitemaps and sitemap indexes compliant w
 
 ## Requirements
 
-- **PHP**: >=8.2 (tested on 8.2 to 8.6)
+- **PHP**: >=8.5 (tested on 8.5 and 8.6). On PHP 8.2 to 8.4, use `^2.2`
 - **Extensions**: `ext-xmlwriter` (`ext-simplexml` only for the tests)
 
 ## Installation
@@ -52,7 +52,7 @@ $sitemap->write();
 
 This generates: `/path/to/public/sitemap/sitemap.xml`
 
-`Map` concatenates its path as-is: give it a trailing slash, and create the `sitemap/` directory beforehand (it is not created for you). `Index` takes the path without a trailing slash and writes `<path>/sitemap.xml`. The 4th argument of `Map` (2nd of `Index`) indents the XML (`true` by default).
+`Map` and `Index` take the public folder, with or without a trailing slash. The folder must exist; `Map` creates its `sitemap/` directory when it is missing. `Index` writes `<path>/sitemap.xml`. The 4th argument of `Map` (2nd of `Index`) indents the XML (`true` by default).
 
 ### Writing
 
@@ -103,7 +103,7 @@ $publicPath = '/path/to/public';
 $index = new Index($publicPath);
 
 // Create main sitemap
-$sitemap = new Map($publicPath . '/', 'sitemap', 'https://example.com');
+$sitemap = new Map($publicPath, 'sitemap', 'https://example.com');
 $sitemap->addItem(new Url('/', 'now', Frequency::DAILY, 0.9));
 $sitemap->addItem(new Url('/blog', 'now', Frequency::DAILY, 0.8));
 $sitemap->write();
@@ -114,7 +114,7 @@ foreach ($sitemap->getWrittenFilePaths() as $path) {
 }
 
 // Create subdomain sitemap
-$subSitemap = new Map($publicPath . '/', 'subdomain', 'https://blog.example.com');
+$subSitemap = new Map($publicPath, 'subdomain', 'https://blog.example.com');
 $subSitemap->addItem(new Url('/', 'now', Frequency::DAILY, 0.9));
 $subSitemap->addItem(new Url('/posts', 'now', Frequency::WEEKLY, 0.8));
 $subSitemap->write();
@@ -188,7 +188,7 @@ $url = new Url('/simple-page');
 
 ### Locations and dates
 
-- The location must be a valid URL once joined to the website: percent-encode non-ASCII characters (`/%C3%A9v%C3%A8nements`, not `/évènements`), or `addItem()` throws.
+- The location is a path, joined to the website: do not pass a full URL. The result must be a valid URL: percent-encode non-ASCII characters (`/%C3%A9v%C3%A8nements`, not `/évènements`), or `addItem()` throws.
 - `lastmod` is a date string or a `\DateTimeInterface`. A string without an offset is read as **UTC** (`2023-12-07 10:30:00` is published as `2023-12-07T10:30:00+00:00`); pass a `DateTime` in your timezone to keep it. An invalid date string throws `JDZ\Sitemap\Exception`.
 - The change frequency is a `Frequency` or its value (`'daily'`); the priority goes from 0.0 to 1.0.
 
@@ -208,7 +208,7 @@ $sitemap->addItem(new Url('/page2'));
 The library automatically creates multiple sitemap files when you exceed 40,000 URLs:
 
 ```php
-$sitemap = new Map($publicPath . '/', 'sitemap', 'https://example.com');
+$sitemap = new Map($publicPath, 'sitemap', 'https://example.com');
 
 for ($i = 1; $i <= 100000; $i++) {
     $sitemap->addItem(new Url("/page-{$i}"));
@@ -254,4 +254,4 @@ This library is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ## Changelog and upgrade
 
-See [CHANGELOG.md](CHANGELOG.md). Version 3.0.0 requires PHP 8.5: read [UPGRADE.md](UPGRADE.md).
+See [CHANGELOG.md](CHANGELOG.md), and [UPGRADE.md](UPGRADE.md) to move from 2.x to 3.0.0.

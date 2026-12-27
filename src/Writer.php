@@ -5,9 +5,9 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
-namespace JDZ\Sitemap;
+declare(strict_types=1);
 
-use JDZ\Sitemap\Exception;
+namespace JDZ\Sitemap;
 
 /**
  * The XML file writing shared by Map and Index.
@@ -18,12 +18,12 @@ use JDZ\Sitemap\Exception;
  *
  * @see    https://www.sitemaps.org/
  */
-class Writer
+abstract class Writer
 {
     protected string $currentPath = '';
     protected bool $useIndent = false;
     protected ?\XMLWriter $writer = null;
-    /** @var string[] */
+    /** @var list<string> */
     protected array $writtenUrls = [];
     /**
      * Buffered maps flush every BUFFER_SIZE urls: the first flush of a file
@@ -50,7 +50,7 @@ class Writer
     /**
      * The urls written so far, in order.
      *
-     * @return string[]
+     * @return list<string>
      */
     public function getWrittenUrls(): array
     {
@@ -85,16 +85,24 @@ class Writer
     }
 
     /**
-     * A new in-memory document.
-     *
-     * @return void
+     * The folder with one trailing slash; '' stays the current folder.
      */
-    protected function initWriter()
+    protected static function folder(string $path): string
+    {
+        return '' === $path ? '' : \rtrim($path, '/') . '/';
+    }
+
+    /**
+     * A new in-memory document, its root element open.
+     */
+    protected function initWriter(string $root): void
     {
         $this->writer = new \XMLWriter();
         $this->writer->openMemory();
         $this->writer->startDocument('1.0', 'UTF-8');
         $this->writer->setIndent($this->useIndent);
+        $this->writer->startElement($root);
+        $this->writer->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
     }
 
     /**
@@ -130,9 +138,10 @@ class Writer
                 throw new Exception('Unable to open file (' . $this->tmpPath() . ')');
             }
 
-            $content = $this->writer->flush(true);
+            $content = (string) $this->writer->flush(true);
 
-            if (false === @\fwrite($fp, (string) $content)) {
+            // a full disk writes less than asked: never put that file in place
+            if (\strlen($content) !== @\fwrite($fp, $content)) {
                 throw new Exception('Unable to write in file (' . $this->tmpPath() . ')');
             }
 

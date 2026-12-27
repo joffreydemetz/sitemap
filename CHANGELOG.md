@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.0.0 — 2026-12-27
+
+Requires PHP 8.5 (tested on 8.5 and 8.6). Read [UPGRADE.md](UPGRADE.md) before moving from 2.x. The files written are the same.
+
+- `strict_types` in every file.
+- `Map` and `Index` take the public folder with or without a trailing slash. `Map` needed one: without it, it looked for `/publicsitemap/` instead of `/public/sitemap/`.
+- `Map` creates its `sitemap/` directory when it is missing. The public folder itself must exist.
+- Removed: the public `Map::$writtenFilePaths` (use `getWrittenFilePaths()`).
+- `Writer` is abstract; `initWriter()` takes the root element's name and returns `void`.
+- A file written only in part (a full disk) throws and never replaces the live one.
+- Docs: the location of a `Url` is a path; the docblock said that a full URL works too, which gave `https://example.com/https://…`.
+- PHPUnit 13.
+
 ## 2.2.0 — 2026-12-20
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 3.0.0 changes.

@@ -5,6 +5,8 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Sitemap\Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -14,7 +16,7 @@ use JDZ\Sitemap\Exception;
 
 class UrlTest extends TestCase
 {
-    public function testUrlCreationWithAllParameters()
+    public function testUrlCreationWithAllParameters(): void
     {
         $url = new Url(
             '/test-page',
@@ -26,7 +28,7 @@ class UrlTest extends TestCase
         $this->assertInstanceOf(Url::class, $url);
     }
 
-    public function testToSitemapWithValidUrl()
+    public function testToSitemapWithValidUrl(): void
     {
         $url = new Url('/test-page', '2023-01-15 10:00:00', Frequency::WEEKLY, 0.7);
         $website = 'https://example.com';
@@ -44,7 +46,7 @@ class UrlTest extends TestCase
         $this->assertEquals(0.7, $result['priority']);
     }
 
-    public function testToSitemapWithTrailingSlashInWebsite()
+    public function testToSitemapWithTrailingSlashInWebsite(): void
     {
         $url = new Url('/test-page');
         $website = 'https://example.com/';
@@ -55,7 +57,7 @@ class UrlTest extends TestCase
         $this->assertEquals('https://example.com/test-page', $result['loc']);
     }
 
-    public function testToSitemapWithLeadingSlashInLoc()
+    public function testToSitemapWithLeadingSlashInLoc(): void
     {
         $url = new Url('/test-page');
         $website = 'https://example.com';
@@ -65,7 +67,7 @@ class UrlTest extends TestCase
         $this->assertEquals('https://example.com/test-page', $result['loc']);
     }
 
-    public function testToSitemapWithoutLeadingSlashInLoc()
+    public function testToSitemapWithoutLeadingSlashInLoc(): void
     {
         $url = new Url('test-page');
         $website = 'https://example.com';
@@ -75,7 +77,7 @@ class UrlTest extends TestCase
         $this->assertEquals('https://example.com/test-page', $result['loc']);
     }
 
-    public function testInvalidPriorityTooLow()
+    public function testInvalidPriorityTooLow(): void
     {
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('Please specify valid priority');
@@ -84,7 +86,7 @@ class UrlTest extends TestCase
         $url->toSitemap('https://example.com');
     }
 
-    public function testInvalidPriorityTooHigh()
+    public function testInvalidPriorityTooHigh(): void
     {
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('Please specify valid priority');
@@ -93,7 +95,7 @@ class UrlTest extends TestCase
         $url->toSitemap('https://example.com');
     }
 
-    public function testInvalidChangeFrequency()
+    public function testInvalidChangeFrequency(): void
     {
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('Please specify valid changeFrequency');
@@ -102,7 +104,7 @@ class UrlTest extends TestCase
         $url->toSitemap('https://example.com');
     }
 
-    public function testValidChangeFrequencies()
+    public function testValidChangeFrequencies(): void
     {
         $frequencies = [
             Frequency::ALWAYS,
@@ -122,7 +124,7 @@ class UrlTest extends TestCase
         }
     }
 
-    public function testLastmodFormatting()
+    public function testLastmodFormatting(): void
     {
         $url = new Url('/test', '2023-06-15 14:30:00');
         $result = $url->toSitemap('https://example.com');
@@ -131,7 +133,7 @@ class UrlTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $result['lastmod']);
     }
 
-    public function testLastmodWithNow()
+    public function testLastmodWithNow(): void
     {
         $url = new Url('/test', 'now');
         $result = $url->toSitemap('https://example.com');
@@ -141,7 +143,7 @@ class UrlTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $result['lastmod']);
     }
 
-    public function testDefaultPriority()
+    public function testDefaultPriority(): void
     {
         $url = new Url('/test');
         $result = $url->toSitemap('https://example.com');
@@ -149,7 +151,7 @@ class UrlTest extends TestCase
         $this->assertEquals(0.5, $result['priority']);
     }
 
-    public function testDefaultChangeFrequency()
+    public function testDefaultChangeFrequency(): void
     {
         $url = new Url('/test');
         $result = $url->toSitemap('https://example.com');
@@ -157,7 +159,7 @@ class UrlTest extends TestCase
         $this->assertEquals(Frequency::WEEKLY->value, $result['changefreq']);
     }
 
-    public function testPriorityBoundaries()
+    public function testPriorityBoundaries(): void
     {
         // Test minimum valid priority
         $url = new Url('/test', 'now', Frequency::WEEKLY, 0.0);
@@ -170,7 +172,7 @@ class UrlTest extends TestCase
         $this->assertEquals(1.0, $result['priority']);
     }
 
-    public function testInvalidWebsiteUrl()
+    public function testInvalidWebsiteUrl(): void
     {
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('The location must be a valid URL');
@@ -179,7 +181,7 @@ class UrlTest extends TestCase
         $url->toSitemap('not-a-valid-url');
     }
 
-    public function testAllFrequencyEnumCases()
+    public function testAllFrequencyEnumCases(): void
     {
         $frequencies = [
             [Frequency::ALWAYS, 'always'],

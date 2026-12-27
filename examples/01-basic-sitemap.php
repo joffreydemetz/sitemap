@@ -9,6 +9,8 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
+declare(strict_types=1);
+
 require_once realpath(__DIR__ . '/../vendor/autoload.php');
 
 use JDZ\Sitemap\Map;
@@ -18,10 +20,10 @@ use JDZ\Sitemap\Frequency;
 try {
     // Define the output directory
     $publicPath = __DIR__ . '/public';
-    @mkdir($publicPath . '/sitemap', 0755, true);
+    @mkdir($publicPath, 0755, true);
 
     // Create a new sitemap
-    $sitemap = new Map($publicPath . '/', 'sitemap', 'https://example.com');
+    $sitemap = new Map($publicPath, 'sitemap', 'https://example.com');
 
     // Add homepage with high priority
     $sitemap->addItem(new Url('/', 'now', Frequency::DAILY, 1.0));

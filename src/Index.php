@@ -5,11 +5,9 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
-namespace JDZ\Sitemap;
+declare(strict_types=1);
 
-use JDZ\Sitemap\Writer;
-use JDZ\Sitemap\Group;
-use JDZ\Sitemap\Exception;
+namespace JDZ\Sitemap;
 
 /**
  * A `sitemapindex`: `{filepath}/sitemap.xml`, listing the Map files.
@@ -19,12 +17,12 @@ use JDZ\Sitemap\Exception;
 class Index extends Writer
 {
     /**
-     * @param string  $filepath   the public folder, without a trailing slash
+     * @param string  $filepath   the public folder, with or without a trailing slash (3.0.0)
      * @param bool    $useIndent  indent the XML
      */
     public function __construct(string $filepath, bool $useIndent = true)
     {
-        $this->currentPath = $filepath . '/sitemap.xml';
+        $this->currentPath = self::folder($filepath) . 'sitemap.xml';
         $this->useIndent = $useIndent;
     }
 
@@ -44,12 +42,7 @@ class Index extends Writer
         }
 
         if (null === $this->writer) {
-            $this->initWriter();
-
-            /** @var \XMLWriter $writer */
-            $writer = $this->writer;
-            $writer->startElement('sitemapindex');
-            $writer->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+            $this->initWriter('sitemapindex');
         }
 
         /** @var \XMLWriter $writer */

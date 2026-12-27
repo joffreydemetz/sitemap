@@ -5,6 +5,8 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
+declare(strict_types=1);
+
 namespace JDZ\Sitemap\Tests;
 
 use PHPUnit\Framework\TestCase;
@@ -13,7 +15,7 @@ use JDZ\Sitemap\Exception;
 
 class GroupTest extends TestCase
 {
-    public function testToSitemapWithValidUrl()
+    public function testToSitemapWithValidUrl(): void
     {
         $group = new Group('https://example.com/sitemap.xml', '2023-06-15 14:30:00');
 
@@ -26,7 +28,7 @@ class GroupTest extends TestCase
         $this->assertEquals('https://example.com/sitemap.xml', $result['loc']);
     }
 
-    public function testToSitemapWithNow()
+    public function testToSitemapWithNow(): void
     {
         $group = new Group('https://example.com/sitemap.xml', 'now');
 
@@ -37,7 +39,7 @@ class GroupTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $result['lastmod']);
     }
 
-    public function testInvalidUrl()
+    public function testInvalidUrl(): void
     {
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('The location must be a valid URL');
@@ -46,7 +48,7 @@ class GroupTest extends TestCase
         $group->toSitemap();
     }
 
-    public function testInvalidUrlWithoutProtocol()
+    public function testInvalidUrlWithoutProtocol(): void
     {
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('The location must be a valid URL');
@@ -55,7 +57,7 @@ class GroupTest extends TestCase
         $group->toSitemap();
     }
 
-    public function testLastmodFormatting()
+    public function testLastmodFormatting(): void
     {
         $group = new Group('https://example.com/sitemap.xml', '2023-06-15 14:30:00');
 
@@ -65,7 +67,7 @@ class GroupTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $result['lastmod']);
     }
 
-    public function testDifferentValidUrls()
+    public function testDifferentValidUrls(): void
     {
         $urls = [
             'https://example.com/sitemap.xml',
@@ -82,7 +84,7 @@ class GroupTest extends TestCase
         }
     }
 
-    public function testLastmodDefaultsToNow()
+    public function testLastmodDefaultsToNow(): void
     {
         $group = new Group('https://example.com/sitemap.xml');
 

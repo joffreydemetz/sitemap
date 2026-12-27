@@ -10,6 +10,8 @@
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
 
+declare(strict_types=1);
+
 require_once realpath(__DIR__ . '/../vendor/autoload.php');
 
 use JDZ\Sitemap\Map;
@@ -18,9 +20,9 @@ use JDZ\Sitemap\Frequency;
 
 try {
     $publicPath = __DIR__ . '/public';
-    @mkdir($publicPath . '/sitemap', 0755, true);
+    @mkdir($publicPath, 0755, true);
 
-    $sitemap = new Map($publicPath . '/', 'frequency-demo', 'https://example.com');
+    $sitemap = new Map($publicPath, 'frequency-demo', 'https://example.com');
 
     // ALWAYS - Content that changes with every access
     echo "Adding ALWAYS frequency URLs...\n";
