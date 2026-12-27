@@ -2,9 +2,9 @@
 
 /**
  * Basic Sitemap Example
- * 
+ *
  * This example shows how to create a simple sitemap with a few URLs.
- * 
+ *
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */

@@ -2,10 +2,10 @@
 
 /**
  * Multiple Domains Example
- * 
+ *
  * This example demonstrates creating sitemaps for multiple domains
  * and combining them into a single sitemap index.
- * 
+ *
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */

@@ -154,7 +154,7 @@ class IndexTest extends TestCase
         $this->assertNotNull($sitemap->loc);
         $this->assertNotNull($sitemap->lastmod);
 
-        $this->assertEquals('https://example.com/sitemap/sitemap-1.xml', (string)$sitemap->loc);
+        $this->assertEquals('https://example.com/sitemap/sitemap-1.xml', (string) $sitemap->loc);
     }
 
     public function testOverwriteExistingFile()

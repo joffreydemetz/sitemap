@@ -2,10 +2,10 @@
 
 /**
  * Sitemap Index Example
- * 
+ *
  * This example shows how to create a sitemap index that references
  * multiple sitemap files (e.g., for different sections of a website).
- * 
+ *
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */

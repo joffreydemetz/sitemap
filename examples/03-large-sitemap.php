@@ -2,10 +2,10 @@
 
 /**
  * Large Sitemap with Auto-Splitting Example
- * 
+ *
  * This example demonstrates how the library automatically splits large sitemaps
  * into multiple files when exceeding 40,000 URLs per file.
- * 
+ *
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
@@ -31,7 +31,7 @@ try {
             "/products/item-{$i}",
             'now',
             Frequency::WEEKLY,
-            0.6
+            0.6,
         ));
 
         // Show progress every 10,000 URLs

@@ -4,6 +4,7 @@
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
+
 namespace JDZ\Sitemap;
 
 use JDZ\Sitemap\Exception;
@@ -13,39 +14,39 @@ use JDZ\Sitemap\Exception;
  *
  * @see    https://www.sitemaps.org/
  */
-class Group 
+class Group
 {
-  private string $loc;
-  private string $lastmod;
-  
-  /**
-   * @param string  $loc  the full url of the sitemap file
-   * @param \DateTimeInterface|string  $lastmod  as Url's (2.2.0: a DateTimeInterface keeps its timezone)
-   *
-   * @throws Exception  an invalid date string (2.2.0)
-   */
-  public function __construct(string $loc, \DateTimeInterface|string $lastmod='now')
-  {
-    $this->loc = $loc;
-    $this->lastmod = Url::formatDate($lastmod);
-  }
-  
-  /**
-   * The file's entry: `loc`, `lastmod` (ISO 8601).
-   *
-   * @return array{loc: string, lastmod: string}
-   *
-   * @throws Exception  an invalid url
-   */
-  public function toSitemap(): array
-  {
-    if ( false === \filter_var($this->loc, \FILTER_VALIDATE_URL) ){
-      throw new Exception('The location must be a valid URL. You have specified: '.$this->loc);
+    private string $loc;
+    private string $lastmod;
+
+    /**
+     * @param string  $loc  the full url of the sitemap file
+     * @param \DateTimeInterface|string  $lastmod  as Url's (2.2.0: a DateTimeInterface keeps its timezone)
+     *
+     * @throws Exception  an invalid date string (2.2.0)
+     */
+    public function __construct(string $loc, \DateTimeInterface|string $lastmod = 'now')
+    {
+        $this->loc = $loc;
+        $this->lastmod = Url::formatDate($lastmod);
     }
-    
-    return [
-      'loc' => $this->loc,
-      'lastmod' => $this->lastmod,
-    ];
-  }
+
+    /**
+     * The file's entry: `loc`, `lastmod` (ISO 8601).
+     *
+     * @return array{loc: string, lastmod: string}
+     *
+     * @throws Exception  an invalid url
+     */
+    public function toSitemap(): array
+    {
+        if (false === \filter_var($this->loc, \FILTER_VALIDATE_URL)) {
+            throw new Exception('The location must be a valid URL. You have specified: ' . $this->loc);
+        }
+
+        return [
+            'loc' => $this->loc,
+            'lastmod' => $this->lastmod,
+        ];
+    }
 }

@@ -2,10 +2,10 @@
 
 /**
  * Dynamic Content from Database Example
- * 
+ *
  * This example simulates generating a sitemap from database content
  * (in this case, simulated with arrays).
- * 
+ *
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */
@@ -52,7 +52,7 @@ try {
             "/blog/{$post['slug']}",
             $post['updated_at'],
             Frequency::WEEKLY,
-            $post['priority']
+            $post['priority'],
         ));
     }
 
@@ -66,7 +66,7 @@ try {
             "/products/{$product['slug']}",
             $product['updated_at'],
             Frequency::DAILY,
-            $priority
+            $priority,
         ));
     }
 
@@ -77,7 +77,7 @@ try {
             "/category/{$category['slug']}",
             'now',
             Frequency::WEEKLY,
-            $category['priority']
+            $category['priority'],
         ));
     }
 

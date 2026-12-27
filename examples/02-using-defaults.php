@@ -2,9 +2,9 @@
 
 /**
  * Using Defaults Example
- * 
+ *
  * This example demonstrates using default values for URL parameters.
- * 
+ *
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */

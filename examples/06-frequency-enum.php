@@ -2,10 +2,10 @@
 
 /**
  * Frequency Enum Usage Example
- * 
+ *
  * This example demonstrates all the available frequency enum cases
  * and how to use them with different types of content.
- * 
+ *
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
  */

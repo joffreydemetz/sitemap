@@ -209,9 +209,9 @@ class MapTest extends TestCase
         $this->assertNotNull($url->changefreq);
         $this->assertNotNull($url->priority);
 
-        $this->assertEquals('https://example.com/page1', (string)$url->loc);
-        $this->assertEquals('daily', (string)$url->changefreq);
-        $this->assertEquals('0.8', (string)$url->priority);
+        $this->assertEquals('https://example.com/page1', (string) $url->loc);
+        $this->assertEquals('daily', (string) $url->changefreq);
+        $this->assertEquals('0.8', (string) $url->priority);
     }
 
     public function testFlatModeWritesSingleRootFile()
@@ -231,8 +231,8 @@ class MapTest extends TestCase
         $this->assertNotFalse($xml, 'Generated XML should be valid');
         $this->assertEquals('urlset', $xml->getName());
         $this->assertCount(2, $xml->url);
-        $this->assertEquals('https://example.com/', (string)$xml->url[0]->loc);
-        $this->assertEquals('https://example.com/legal-notice', (string)$xml->url[1]->loc);
+        $this->assertEquals('https://example.com/', (string) $xml->url[0]->loc);
+        $this->assertEquals('https://example.com/legal-notice', (string) $xml->url[1]->loc);
     }
 
     public function testFlatModeDoesNotNeedSitemapDirectory()
@@ -271,8 +271,8 @@ class MapTest extends TestCase
         $xml = simplexml_load_string($content);
         $this->assertNotFalse($xml, 'Generated XML should be valid');
         $this->assertCount(2500, $xml->url);
-        $this->assertEquals('https://example.com/page1', (string)$xml->url[0]->loc);
-        $this->assertEquals('https://example.com/page2500', (string)$xml->url[2499]->loc);
+        $this->assertEquals('https://example.com/page1', (string) $xml->url[0]->loc);
+        $this->assertEquals('https://example.com/page2500', (string) $xml->url[2499]->loc);
     }
 
     public function testFlatModeRefusesMoreThanMaxUrls()

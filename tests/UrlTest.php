@@ -20,7 +20,7 @@ class UrlTest extends TestCase
             '/test-page',
             '2023-01-15 10:00:00',
             Frequency::DAILY,
-            0.8
+            0.8,
         );
 
         $this->assertInstanceOf(Url::class, $url);
@@ -111,7 +111,7 @@ class UrlTest extends TestCase
             Frequency::WEEKLY,
             Frequency::MONTHLY,
             Frequency::YEARLY,
-            Frequency::NEVER
+            Frequency::NEVER,
         ];
 
         foreach ($frequencies as $frequency) {
@@ -188,7 +188,7 @@ class UrlTest extends TestCase
             [Frequency::WEEKLY, 'weekly'],
             [Frequency::MONTHLY, 'monthly'],
             [Frequency::YEARLY, 'yearly'],
-            [Frequency::NEVER, 'never']
+            [Frequency::NEVER, 'never'],
         ];
 
         foreach ($frequencies as [$enum, $expectedValue]) {
